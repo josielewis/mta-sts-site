@@ -1,0 +1,5 @@
+# Default owner for everything
+*                     @josielewis
+# Pipeline changes need extra scrutiny
+/.github/workflows/   @josielewis
+/infra/env/prd.tfvars @josielewis
