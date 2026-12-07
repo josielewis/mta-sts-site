@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}          # adds a "Run workflow" button
+
+permissions:
+  contents: read                 # least privilege: read the code, nothing else
+
+jobs:
+  terraform-checks:
+    name: Terraform fmt and validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "~1.13"   # match what you run locally (terraform -version)
+
+      - name: Format check
+        run: terraform fmt -check -recursive -diff
+
+      - name: Init (no backend)
+        run: terraform init -backend=false -input=false
+
+      - name: Validate
+        run: terraform validate
+
+  policy-checks:
+    name: MTA-STS policy lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Check required fields
+        run: |
+          f=site/mta-sts.txt
+          for key in "version: STSv1" "mode:" "mx:" "max_age:"; do
+            grep -q "^${key}" "$f" || { echo "::error file=$f::Missing '${key}'"; exit 1; }
+          done
+          grep -Eq '^mode: (testing|enforce|none)$' "$f" || { echo "::error file=$f::mode must be testing, enforce or none"; exit 1; }
+          echo "Policy file looks valid"
