@@ -11,9 +11,9 @@ locals {
 }
 
 resource "azurerm_resource_group" "this" {
- 		 name     = "rg-mtasts-${var.environment}-uks"
- 	 location = var.location
-  			tags     = local.tags
+  name     = "rg-mtasts-${var.environment}-uks"
+  location = var.location
+  tags     = local.tags
 }
 
 resource "azurerm_storage_account" "site" {
